@@ -1,0 +1,705 @@
+<!DOCTYPE html><html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ریاضی‌یار | سامانه هوشمند آموزش ریاضی</title><style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:Tahoma,sans-serif;
+background:#f3f5fc;
+color:#24345d;
+}
+
+header{
+background:linear-gradient(135deg,#172c69,#526ee5);
+color:white;
+padding:30px 15px;
+text-align:center;
+}
+
+header h1{font-size:30px;margin:5px}
+header p{line-height:2}
+
+main{
+max-width:850px;
+margin:auto;
+padding:15px;
+}
+
+.card{
+background:white;
+padding:22px;
+border-radius:17px;
+margin:18px 0;
+box-shadow:0 4px 15px #dce2f2;
+}
+
+h2{color:#304caa}
+
+button{
+background:#425bd5;
+color:white;
+border:0;
+padding:13px;
+width:100%;
+border-radius:10px;
+font-size:15px;
+margin-top:12px;
+cursor:pointer;
+}
+
+button:hover{background:#263eaa}
+
+.secondary{background:#64748b}
+
+.hidden{display:none!important}
+
+.option{
+display:block;
+padding:13px;
+margin:9px 0;
+background:#f0f3ff;
+border-radius:10px;
+cursor:pointer;
+}
+
+.option input{margin-left:10px}
+
+.question{
+border-bottom:1px solid #e8ebf5;
+padding-bottom:18px;
+margin-bottom:20px;
+line-height:2;
+}
+
+.feedback{
+padding:15px;
+border-radius:12px;
+background:#f2f4fb;
+margin:12px 0;
+line-height:2;
+}
+
+.practice{
+background:#eef1ff;
+padding:15px;
+border-radius:12px;
+margin-top:12px;
+}
+
+input[type=text]{
+width:100%;
+padding:13px;
+border:1px solid #bdc8ed;
+border-radius:9px;
+font-size:16px;
+margin-top:10px;
+}
+
+.success{color:#16803c;background:#e2f8e9}
+.error{color:#a52a2a;background:#ffe8e8}
+
+.stat{
+display:inline-block;
+background:#edf1ff;
+padding:15px;
+border-radius:12px;
+margin:5px;
+min-width:110px;
+text-align:center;
+}
+
+.stat strong{
+display:block;
+font-size:23px;
+color:#304caa;
+margin-bottom:5px;
+}
+
+.bar{
+height:13px;
+background:#e8ebf6;
+border-radius:20px;
+overflow:hidden;
+margin:8px 0 15px;
+}
+
+.bar div{
+height:100%;
+background:#526ee5;
+border-radius:20px;
+}
+
+canvas{
+width:100%;
+max-height:300px;
+}
+
+.small{
+font-size:13px;
+color:#64748b;
+line-height:2;
+}
+
+footer{
+text-align:center;
+padding:20px;
+color:#64748b;
+font-size:12px;
+}
+</style></head><body><header>
+<h1>ریاضی‌یار 🧠</h1>
+<p>سامانه هوشمند تشخیص، تحلیل و بهبود یادگیری ریاضی</p>
+<p>ویژه دانش‌آموزان پایه هشتم</p>
+</header><main><div class="card" id="home"><h2>به ریاضی‌یار خوش آمدی!</h2><p>
+ریاضی‌یار با بررسی پاسخ‌های دانش‌آموز،
+نقاط قوت و ضعف او را شناسایی می‌کند
+و تمرین‌های متناسب با اشتباهاتش ارائه می‌دهد.
+</p><div class="stat">
+<strong>۱۰</strong>
+سؤال تشخیصی
+</div><div class="stat">
+<strong>۱۰</strong>
+مبحث تمرینی
+</div><div class="stat">
+<strong>هوشمند</strong>
+تحلیل عملکرد
+</div><button onclick="startQuiz()">شروع آزمون تشخیصی</button>
+
+<button class="secondary" onclick="showHistory()">مشاهده سوابق آزمون‌ها</button>
+
+</div><div class="card hidden" id="quiz"><h2>آزمون تشخیصی ریاضی هشتم</h2><p id="progress"></p><div class="bar"><div id="progressBar" style="width:0%"></div></div><div id="questions"></div><button onclick="submitQuiz()">ثبت پاسخ‌ها و تحلیل هوشمند</button>
+
+</div><div class="card hidden" id="results"><h2>گزارش هوشمند عملکرد</h2><div id="score"></div><h3>تحلیل مباحث</h3><div id="analysis"></div><h3>نمودار عملکرد مباحث</h3><canvas id="chart" width="700" height="300"></canvas>
+
+<h3>پیشنهاد آموزشی</h3><div id="suggestion" class="feedback"></div><button onclick="startQuiz()">شرکت در آزمون جدید</button>
+
+<button class="secondary" onclick="showHistory()">مشاهده سوابق</button>
+
+</div><div class="card hidden" id="history"><h2>سوابق آزمون‌ها</h2><div id="historyContent"></div><button onclick="clearHistory()" class="secondary">پاک کردن سوابق ذخیره‌شده</button>
+
+<button onclick="showHome()">بازگشت به صفحه اصلی</button>
+
+</div></main><footer>
+ریاضی‌یار | پروژه آموزشی جشنواره خوارزمی
+</footer><script>
+
+const questions=[
+
+{
+topic:"عددهای صحیح",
+text:"حاصل عبارت ۸ - ۱۲ + ۵ چیست؟",
+options:["۱","۹-","۱-","۲۵"],
+correct:2,
+explanation:"۸ منهای ۱۲ برابر ۴- است. با افزودن ۵ جواب ۱- می‌شود.",
+practice:"حاصل ۱۰ - ۱۵ + ۳ را محاسبه کن.",
+answers:["-2","−2","۲-"]
+},
+
+{
+topic:"عددهای گویا",
+text:"کدام کسر با ۲/۳ برابر است؟",
+options:["۴/۶","۳/۴","۲/۶","۵/۶"],
+correct:0,
+explanation:"صورت و مخرج کسر ۲/۳ را در ۲ ضرب می‌کنیم.",
+practice:"یک کسر مساوی با ۳/۵ بنویس.",
+answers:["6/10","9/15","12/20","۶/۱۰","۹/۱۵","۱۲/۲۰"]
+},
+
+{
+topic:"جبر",
+text:"اگر x=3 باشد، مقدار ۲x+۴ چند است؟",
+options:["۸","۱۰","۱۲","۱۴"],
+correct:1,
+explanation:"۲ ضربدر ۳ به‌علاوه ۴ برابر ۱۰ است.",
+practice:"اگر x=4 باشد مقدار ۳x+۲ را حساب کن.",
+answers:["14","۱۴"]
+},
+
+{
+topic:"معادله",
+text:"جواب معادله x+۷=۱۲ چیست؟",
+options:["۳","۴","۵","۶"],
+correct:2,
+explanation:"با کم کردن ۷ از دو طرف، x برابر ۵ می‌شود.",
+practice:"معادله x+۹=۱۵ را حل کن.",
+answers:["6","۶"]
+},
+
+{
+topic:"توان",
+text:"حاصل ۲ به توان ۳ چیست؟",
+options:["۶","۸","۹","۱۲"],
+correct:1,
+explanation:"۲×۲×۲ برابر ۸ است.",
+practice:"حاصل ۳ به توان ۲ را پیدا کن.",
+answers:["9","۹"]
+},
+
+{
+topic:"هندسه",
+text:"مجموع زاویه‌های داخلی مثلث چند درجه است؟",
+options:["۹۰","۱۸۰","۲۷۰","۳۶۰"],
+correct:1,
+explanation:"مجموع زاویه‌های داخلی هر مثلث ۱۸۰ درجه است.",
+practice:"اگر دو زاویه مثلث ۶۰ و ۷۰ باشند، زاویه سوم چند است؟",
+answers:["50","۵۰"]
+},
+
+{
+topic:"آمار",
+text:"میانگین اعداد ۲، ۴ و ۶ چیست؟",
+options:["۳","۴","۵","۶"],
+correct:1,
+explanation:"مجموع اعداد ۱۲ است و تقسیم بر ۳ برابر ۴ می‌شود.",
+practice:"میانگین اعداد ۵، ۷ و ۹ را پیدا کن.",
+answers:["7","۷"]
+},
+
+{
+topic:"عددهای اول",
+text:"کدام عدد اول است؟",
+options:["۹","۱۵","۱۷","۲۱"],
+correct:2,
+explanation:"عدد ۱۷ فقط بر ۱ و خودش بخش‌پذیر است.",
+practice:"یک عدد اول بزرگ‌تر از ۲ و کوچک‌تر از ۲۰ بنویس.",
+answers:["3","5","7","11","13","17","19","۳","۵","۷","۱۱","۱۳","۱۷","۱۹"]
+},
+
+{
+topic:"جبر",
+text:"اگر ۳x=۱۸ باشد، x چند است؟",
+options:["۴","۵","۶","۷"],
+correct:2,
+explanation:"۱۸ تقسیم بر ۳ برابر ۶ است.",
+practice:"معادله ۴x=۲۸ را حل کن.",
+answers:["7","۷"]
+},
+
+{
+topic:"هندسه",
+text:"محیط مربعی با ضلع ۵ سانتی‌متر چقدر است؟",
+options:["۱۰","۱۵","۲۰","۲۵"],
+correct:2,
+explanation:"محیط مربع برابر ۴ برابر ضلع است.",
+practice:"محیط مربعی با ضلع ۷ را محاسبه کن.",
+answers:["28","۲۸"]
+}
+
+];
+
+let currentResult=null;
+
+function showSection(id){
+
+["home","quiz","results","history"].forEach(x=>{
+document.getElementById(x).classList.add("hidden");
+});
+
+document.getElementById(id).classList.remove("hidden");
+
+window.scrollTo(0,0);
+
+}
+
+function showHome(){
+showSection("home");
+}
+
+function startQuiz(){
+
+showSection("quiz");
+
+document.getElementById("progress").innerText=
+"تعداد سؤال‌ها: "+questions.length;
+
+let html="";
+
+questions.forEach((q,i)=>{
+
+html+=`
+
+<div class="question">
+
+<h3>سؤال ${i+1} | ${q.topic}</h3>
+
+<p>${q.text}</p>
+
+${q.options.map((o,j)=>`
+
+<label class="option">
+
+<input type="radio" name="q${i}" value="${j}">
+
+${o}
+
+</label>
+
+`).join("")}
+
+</div>
+
+`;
+
+});
+
+document.getElementById("questions").innerHTML=html;
+
+document.getElementById("progressBar").style.width="0%";
+
+document.querySelectorAll('input[type=radio]').forEach(input=>{
+
+input.addEventListener("change",()=>{
+
+let count=0;
+
+questions.forEach((q,i)=>{
+
+if(document.querySelector('input[name="q'+i+'"]:checked')){
+count++;
+}
+
+});
+
+document.getElementById("progressBar").style.width=
+(count/questions.length*100)+"%";
+
+});
+
+});
+
+}
+
+function submitQuiz(){
+
+let unanswered=0;
+
+questions.forEach((q,i)=>{
+
+if(!document.querySelector('input[name="q'+i+'"]:checked')){
+unanswered++;
+}
+
+});
+
+if(unanswered>0){
+
+alert("لطفاً به همه سؤال‌ها پاسخ بده. تعداد سؤال‌های بدون پاسخ: "+unanswered);
+
+return;
+
+}
+
+let score=0;
+let wrong=[];
+
+questions.forEach((q,i)=>{
+
+let selected=Number(
+document.querySelector('input[name="q'+i+'"]:checked').value
+);
+
+if(selected===q.correct){
+score++;
+}else{
+wrong.push(i);
+}
+
+});
+
+currentResult={
+date:new Date().toLocaleString("fa-IR"),
+score:score,
+total:questions.length,
+wrong:wrong
+};
+
+saveHistory(currentResult);
+
+showResults();
+
+}
+
+function showResults(){
+
+showSection("results");
+
+let percent=Math.round(currentResult.score/questions.length*100);
+
+document.getElementById("score").innerHTML=`
+
+<div class="stat">
+<strong>${currentResult.score} از ۱۰</strong>
+نمره
+</div>
+
+<div class="stat">
+<strong>${percent}%</strong>
+درصد موفقیت
+</div>
+
+<div class="stat">
+<strong>${currentResult.wrong.length}</strong>
+پاسخ اشتباه
+</div>
+
+`;
+
+let html="";
+
+questions.forEach((q,i)=>{
+
+let wrong=currentResult.wrong.includes(i);
+
+html+=`
+
+<div class="feedback">
+
+<strong style="color:${wrong?'#bd3030':'#16803c'}">
+
+سؤال ${i+1}: ${wrong?'نادرست ✗':'درست ✓'}
+
+</strong>
+
+<p>مبحث: ${q.topic}</p>
+
+<p>توضیح: ${q.explanation}</p>
+
+${wrong?`
+
+<div class="practice">
+
+<strong>تمرین اختصاصی:</strong>
+
+<p>${q.practice}</p>
+
+<input type="text" id="practice${i}" placeholder="پاسخ خود را وارد کن">
+
+<button onclick="checkPractice(${i})">بررسی پاسخ</button>
+
+<div id="practiceResult${i}"></div>
+
+</div>
+
+`:''}
+
+</div>
+
+`;
+
+});
+
+document.getElementById("analysis").innerHTML=html;
+
+makeChart();
+
+let suggestion="";
+
+if(percent>=90){
+suggestion="عملکرد بسیار خوبی داری! بیشتر روی تمرین‌های ترکیبی و مسائل دشوار تمرکز کن.";
+}else if(percent>=70){
+suggestion="عملکردت خوب است. مباحثی که اشتباه داشتی را دوباره تمرین کن.";
+}else if(percent>=50){
+suggestion="بخشی از مفاهیم را یاد گرفته‌ای. بهتر است برای مباحث ضعیف‌تر زمان بیشتری بگذاری.";
+}else{
+suggestion="پیشنهاد می‌شود آموزش مباحث پایه را مرور کنی و سپس دوباره آزمون بدهی.";
+}
+
+document.getElementById("suggestion").innerText=suggestion;
+
+}
+
+function normalize(value){
+
+const fa="۰۱۲۳۴۵۶۷۸۹";
+const ar="٠١٢٣٤٥٦٧٨٩";
+
+value=value.trim();
+
+value=value.replace(/[۰-۹]/g,d=>fa.indexOf(d));
+
+value=value.replace(/[٠-٩]/g,d=>ar.indexOf(d));
+
+return value.replace(/\s/g,"");
+
+}
+
+function checkPractice(i){
+
+let value=normalize(
+document.getElementById("practice"+i).value
+);
+
+let q=questions[i];
+
+let correct=false;
+
+if(i===1){
+
+let parts=value.split("/");
+
+if(parts.length===2){
+
+let a=Number(parts[0]);
+let b=Number(parts[1]);
+
+correct=b!==0 && Math.abs(a/b-3/5)<0.000001;
+
+}
+
+}else{
+
+correct=q.answers.includes(value);
+
+}
+
+let box=document.getElementById("practiceResult"+i);
+
+if(correct){
+
+box.className="feedback success";
+
+box.innerText="آفرین! پاسخ درست است. یادگیری این تمرین با موفقیت انجام شد. ✓";
+
+}else{
+
+box.className="feedback error";
+
+box.innerText="پاسخ هنوز درست نیست. دوباره تلاش کن و راه‌حل سؤال اصلی را مرور کن.";
+
+}
+
+}
+
+function makeChart(){
+
+let canvas=document.getElementById("chart");
+
+let ctx=canvas.getContext("2d");
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+let topics={};
+
+questions.forEach((q,i)=>{
+
+if(!topics[q.topic]){
+topics[q.topic]={total:0,correct:0};
+}
+
+topics[q.topic].total++;
+
+if(!currentResult.wrong.includes(i)){
+topics[q.topic].correct++;
+}
+
+});
+
+let entries=Object.entries(topics);
+
+let width=canvas.width/entries.length;
+
+entries.forEach((entry,i)=>{
+
+let name=entry[0];
+
+let percent=entry[1].correct/entry[1].total*100;
+
+let height=percent*2;
+
+let x=i*width+15;
+
+ctx.fillStyle="#526ee5";
+
+ctx.fillRect(x,230-height,width-30,height);
+
+ctx.fillStyle="#26345c";
+
+ctx.font="12px Tahoma";
+
+ctx.textAlign="center";
+
+ctx.fillText(Math.round(percent)+"%",x+(width-30)/2,220-height);
+
+ctx.save();
+
+ctx.translate(x+(width-30)/2,255);
+
+ctx.rotate(-0.45);
+
+ctx.fillText(name,0,0);
+
+ctx.restore();
+
+});
+
+}
+
+function saveHistory(result){
+
+let history=JSON.parse(localStorage.getItem("riyaziHistory")||"[]");
+
+history.push(result);
+
+localStorage.setItem("riyaziHistory",JSON.stringify(history));
+
+}
+
+function showHistory(){
+
+showSection("history");
+
+let history=JSON.parse(localStorage.getItem("riyaziHistory")||"[]");
+
+let html="";
+
+if(history.length===0){
+
+html="<p>هنوز آزمونی ثبت نشده است.</p>";
+
+}else{
+
+history.slice().reverse().forEach((item,i)=>{
+
+let percent=Math.round(item.score/item.total*100);
+
+html+=`
+
+<div class="feedback">
+
+<strong>آزمون ${history.length-i}</strong>
+
+<p>تاریخ: ${item.date}</p>
+
+<p>نمره: ${item.score} از ${item.total}</p>
+
+<p>درصد موفقیت: ${percent}%</p>
+
+</div>
+
+`;
+
+});
+
+}
+
+document.getElementById("historyContent").innerHTML=html;
+
+}
+
+function clearHistory(){
+
+if(confirm("آیا از پاک کردن تمام سوابق آزمون مطمئن هستی؟")){
+
+localStorage.removeItem("riyaziHistory");
+
+showHistory();
+
+}
+
+}
+
+</script></body>
+</html>
